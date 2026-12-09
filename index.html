@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snakes &amp; Ladders 3D — Classic &amp; Hotspot Edition</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fullscreen 3D Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Top Bar: Classic Title & Quick Controls -->
+  <header id="top-bar" class="hud-bar hidden">
+    <div class="brand-chip">
+      <span class="brand-gem">🎲</span>
+      <div>
+        <div class="brand-title">SNAKES &amp; LADDERS</div>
+        <div class="brand-sub" id="game-mode-subtitle">Classic 3D Board</div>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <button id="btn-cam-reset" class="hud-btn" title="Reset Camera Overview (R)">
+        <span class="btn-ico">🎥</span><span class="btn-lbl">Board View</span>
+      </button>
+      <button id="btn-cam-auto" class="hud-btn active" title="Toggle Auto-Follow Camera (C)">
+        <span class="btn-ico">🎬</span><span class="btn-lbl">Auto Cam: ON</span>
+      </button>
+      <button id="btn-speed" class="hud-btn" title="Toggle Speed">
+        <span class="btn-ico">⚡</span><span class="btn-lbl">1x Speed</span>
+      </button>
+      <button id="btn-sound" class="hud-btn active" title="Toggle Sound (M)">
+        <span class="btn-ico">🔊</span><span class="btn-lbl">Sound</span>
+      </button>
+      <button id="btn-new-game" class="hud-btn" title="Back to Game Menu">
+        <span class="btn-ico">🏠</span><span class="btn-lbl">Menu</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Player Roster Strip (Left Side) -->
+  <aside id="player-roster" class="player-roster hidden"></aside>
+
+  <!-- Floating Chronicle (Top Right) -->
+  <div id="event-log-wrap" class="event-log-wrap hidden">
+    <div class="event-log-header">Game Log</div>
+    <ul id="event-log" class="event-log"></ul>
+  </div>
+
+  <!-- Dramatic Center Toast Banner -->
+  <div id="action-banner" class="action-banner hidden">
+    <div id="action-banner-icon" class="action-banner-icon">🪜</div>
+    <div id="action-banner-text" class="action-banner-text">LADDER CLIMB!</div>
+    <div id="action-banner-sub" class="action-banner-sub">Tile 4 → Tile 25</div>
+  </div>
+
+  <!-- Bottom Center: Classic Turn & Roll Dice Control -->
+  <footer id="dice-hud" class="dice-hud hidden">
+    <div id="turn-pill" class="turn-pill">
+      <span id="turn-dot" class="turn-badge"></span>
+      <span id="turn-name">Player 1</span>
+      <span id="turn-hint" class="turn-hint">Your Turn</span>
+    </div>
+
+    <div class="roll-panel">
+      <button id="btn-roll" class="roll-btn">
+        <span class="roll-btn-main">🎲 ROLL DICE</span>
+        <span class="roll-btn-sub">Click or press Space · Hold to shake longer</span>
+      </button>
+
+      <div id="dice-result-chip" class="dice-result-chip hidden">
+        <span id="dice-faces-display" class="dice-faces-display"></span>
+        <span id="dice-total-display" class="dice-total-display"></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Classic Tabletop Menu Modal -->
+  <div id="setup-modal" class="modal-backdrop">
+    <div class="classic-board-card">
+      <div class="classic-header">
+        <div class="classic-ribbon">CLASSIC &amp; HOTSPOT EDITION</div>
+        <h1>Snakes &amp; Ladders</h1>
+        <p>1 to 8 Players · Play Local or Directly Over Mobile Hotspot</p>
+
+        <!-- Mode Tabs -->
+        <div class="mode-tabs">
+          <button type="button" id="tab-local" class="mode-tab active">🖥️ Local / Solo</button>
+          <button type="button" id="tab-host" class="mode-tab">📡 Hotspot Host</button>
+          <button type="button" id="tab-join" class="mode-tab">📱 Join Match</button>
+        </div>
+      </div>
+
+      <!-- HOST / LOCAL SETUP BODY -->
+      <div id="host-local-body" class="classic-body">
+        <!-- Hotspot Share Banner (shown in Hotspot Host mode) -->
+        <div id="hotspot-banner" class="hotspot-banner hidden">
+          <div class="hotspot-top">
+            <div>
+              <div class="hotspot-title">📡 Hotspot Multiplayer Room</div>
+              <div id="hotspot-status-text" class="hotspot-sub">Turn on Windows Mobile Hotspot, then friends open this link:</div>
+            </div>
+            <button type="button" id="btn-refresh-ips" class="pill-choice">🔄 Refresh IP</button>
+          </div>
+
+          <div id="hotspot-urls" class="hotspot-urls"></div>
+        </div>
+
+        <!-- Step 1: Number of Players + Quick Mode -->
+        <div class="classic-section">
+          <div class="classic-section-top">
+            <span class="classic-step">1. HOW MANY PLAYERS?</span>
+            <div class="quick-mode-pills">
+              <button type="button" id="btn-fill-ai" class="pill-choice active" title="1 Human vs AI opponents">🤖 1P vs AI</button>
+              <button type="button" id="btn-fill-human" class="pill-choice" title="All Human Pass &amp; Play">👥 Pass &amp; Play</button>
+            </div>
+          </div>
+
+          <div id="player-count-selector" class="count-grid">
+            <button class="count-tile" data-count="1">1</button>
+            <button class="count-tile active" data-count="2">2</button>
+            <button class="count-tile" data-count="3">3</button>
+            <button class="count-tile" data-count="4">4</button>
+            <button class="count-tile" data-count="5">5</button>
+            <button class="count-tile" data-count="6">6</button>
+            <button class="count-tile" data-count="7">7</button>
+            <button class="count-tile" data-count="8">8</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Simple Visual Player Cards -->
+        <div class="classic-section">
+          <div class="classic-section-top">
+            <span class="classic-step">2. PLAYERS &amp; TOKENS</span>
+            <span class="classic-hint">Edit names or click a figurine to change it</span>
+          </div>
+          <div id="setup-players-list" class="players-card-grid"></div>
+        </div>
+
+        <!-- Step 3: One-Click Classic Rule Toggles -->
+        <div class="classic-section">
+          <div class="classic-section-top">
+            <span class="classic-step">3. GAME RULES</span>
+          </div>
+          <div class="rule-pills-wrap">
+            <div class="rule-group">
+              <span class="rule-lbl">Dice</span>
+              <div class="seg-group" data-rule="diceCount">
+                <button type="button" class="seg-btn" data-val="1">🎲 1 Die</button>
+                <button type="button" class="seg-btn active" data-val="2">🎲🎲 2 Dice</button>
+              </div>
+            </div>
+
+            <div class="rule-group">
+              <span class="rule-lbl">Board</span>
+              <div class="seg-group" data-rule="boardPreset">
+                <button type="button" class="seg-btn active" data-val="classic">🏛️ Classic</button>
+                <button type="button" class="seg-btn" data-val="turbo">⚡ High Stakes</button>
+              </div>
+            </div>
+
+            <div class="rule-group">
+              <span class="rule-lbl">Square 100</span>
+              <div class="seg-group" data-rule="exactFinish">
+                <button type="button" class="seg-btn active" data-val="bounce">Bounce Back</button>
+                <button type="button" class="seg-btn" data-val="stay">Exact Only</button>
+                <button type="button" class="seg-btn" data-val="any">Any Roll</button>
+              </div>
+            </div>
+
+            <div class="rule-group">
+              <span class="rule-lbl">Bonus Turn</span>
+              <div class="seg-group" data-rule="bonusTurn">
+                <button type="button" class="seg-btn active" data-val="on">6 / Doubles</button>
+                <button type="button" class="seg-btn" data-val="off">Off</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- JOIN MATCH BODY (for friends on phones/laptops over Hotspot) -->
+      <div id="join-body" class="classic-body hidden">
+        <div class="classic-section join-card-box">
+          <div id="join-conn-status" class="hotspot-title">📱 Join Hotspot Match</div>
+          <p id="join-conn-sub" class="classic-hint" style="margin:4px 0 14px;">Enter your name, pick your 3D figurine, and tap Join Game.</p>
+
+          <div class="join-profile-row">
+            <button type="button" id="join-token-btn" class="p-token-btn" style="background:#dc2626;" title="Click to change figurine"></button>
+            <div class="join-inputs">
+              <div id="join-token-label" class="p-token-label">Royal Crown</div>
+              <input type="text" id="join-name-input" class="p-name-input join-name-lg" maxlength="14" value="Guest Player" placeholder="Your Name" />
+            </div>
+            <button type="button" id="btn-send-join" class="play-now-btn small">🤝 JOIN</button>
+          </div>
+        </div>
+
+        <div class="classic-section">
+          <div class="classic-section-top">
+            <span class="classic-step">PLAYERS IN LOBBY</span>
+            <span id="join-wait-label" class="classic-hint">Waiting for Host to start...</span>
+          </div>
+          <div id="join-lobby-list" class="join-lobby-list"></div>
+        </div>
+      </div>
+
+      <div id="classic-footer" class="classic-footer">
+        <button id="btn-start-match" class="play-now-btn">
+          <span>▶ PLAY GAME</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Podium Modal -->
+  <div id="victory-modal" class="modal-backdrop hidden">
+    <div class="victory-card">
+      <div class="victory-crown">👑</div>
+      <h2 id="victory-title">Player 1 Wins!</h2>
+      <p id="victory-subtitle">Reached Square 100!</p>
+      <div id="victory-stats" class="victory-stats"></div>
+      <div class="victory-actions">
+        <button id="btn-rematch" class="play-now-btn">PLAY AGAIN</button>
+        <button id="btn-victory-setup" class="hud-btn large">Back to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local Vendor Libraries -->
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/OrbitControls.js"></script>
+  <script src="vendor/cannon.min.js"></script>
+
+  <!-- Game Modules -->
+  <script src="js/audio.js"></script>
+  <script src="js/boardData.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/scene3d.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
